@@ -1,96 +1,409 @@
 
 import java.util.ArrayList;
 import java.util.Scanner;
-
-// ==========================================
-// CLASSE AUTOMOVEL
-// ==========================================
-
-class Automovel {
-
-    String modelo;
-    String marca;
-    String placa;
-    double diaria;
-    boolean disponivel;
-
-    public Automovel(String modelo, String marca,
-                     String placa, double diaria) {
-
-        this.modelo = modelo;
-        this.marca = marca;
-        this.placa = placa;
-        this.diaria = diaria;
-        this.disponivel = true;
-    }
-}
-
-
-// ==========================================
-// CLASSE ALUGUEL
-// ==========================================
-
-class Aluguel {
-
-    String cliente;
-    String placa;
-    String modelo;
-    int dias;
-    double valor;
-    boolean ativo;
-
-    public Aluguel(String cliente, String placa,
-                   String modelo, int dias, double valor) {
-
-        this.cliente = cliente;
-        this.placa = placa;
-        this.modelo = modelo;
-        this.dias = dias;
-        this.valor = valor;
-        this.ativo = true;
-    }
-}
-
-
-// ==========================================
-// CLASSE PRINCIPAL
-// ==========================================
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class SistemaAluguel {
 
     static Scanner scanner = new Scanner(System.in);
 
-    static ArrayList<Automovel> automoveis = new ArrayList<>();
-    static ArrayList<Aluguel> alugueis = new ArrayList<>();
+    static ArrayList<Veiculo> veiculos = new ArrayList<>();
+    static ArrayList<Cliente> clientes = new ArrayList<>();
+    static ArrayList<Locacao> locacoes = new ArrayList<>();
 
+    static int proximoCodigoVeiculo = 1;
+    static int proximoCodigoCliente = 1;
+    static int proximoCodigoLocacao = 1;
+
+    static DateTimeFormatter formato =
+        DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     // ==========================================
-    // EXIBIR MENU
+    // CLASSE VEICULO
     // ==========================================
 
-    public static void exibirMenu() {
+    static class Veiculo {
+        int codigo;
+        String modelo;
+        String marca;
+        String placa;
+        double diaria;
+        boolean disponivel;
 
-        System.out.println("\n=============================================");
-        System.out.println("       SISTEMA DE ALUGUEL DE AUTOMÓVEIS");
-        System.out.println("=============================================");
-        System.out.println("1 - Cadastrar automóvel");
-        System.out.println("2 - Listar automóveis");
-        System.out.println("3 - Alugar automóvel");
-        System.out.println("4 - Devolver automóvel");
-        System.out.println("5 - Consultar aluguéis");
-        System.out.println("6 - Encerrar sistema");
-        System.out.println("=============================================");
-        System.out.print("Escolha uma opção: ");
+        Veiculo(int codigo, String modelo, String marca,
+                String placa, double diaria) {
+
+            this.codigo = codigo;
+            this.modelo = modelo;
+            this.marca = marca;
+            this.placa = placa;
+            this.diaria = diaria;
+            this.disponivel = true;
+        }
     }
 
+    // ==========================================
+    // CLASSE CLIENTE
+    // ==========================================
+
+    static class Cliente {
+        int codigo;
+        String nome;
+        String cpf;
+        String telefone;
+        String senha;
+
+        Cliente(int codigo, String nome, String cpf,
+                String telefone, String senha) {
+
+            this.codigo = codigo;
+            this.nome = nome;
+            this.cpf = cpf;
+            this.telefone = telefone;
+            this.senha = senha;
+        }
+    }
 
     // ==========================================
-    // CADASTRAR AUTOMÓVEL
+    // CLASSE LOCACAO
     // ==========================================
 
-    public static void cadastrarAutomovel() {
+    static class Locacao {
+        int codigo;
+        int codigoVeiculo;
+        int codigoCliente;
+        int dias;
+        double valorTotal;
+        LocalDate dataInicio;
+        LocalDate dataPrevista;
+        LocalDate dataFinalizacao;
+        boolean ativa;
 
-        System.out.println("\n--- CADASTRO DE AUTOMÓVEL ---");
+        Locacao(int codigo, int codigoVeiculo,
+                int codigoCliente, int dias,
+                double valorTotal) {
+
+            this.codigo = codigo;
+            this.codigoVeiculo = codigoVeiculo;
+            this.codigoCliente = codigoCliente;
+            this.dias = dias;
+            this.valorTotal = valorTotal;
+            this.dataInicio = LocalDate.now();
+            this.dataPrevista = dataInicio.plusDays(dias);
+            this.dataFinalizacao = null;
+            this.ativa = true;
+        }
+    }
+
+    // ==========================================
+    // BUSCAR VEICULO
+    // ==========================================
+
+    static Veiculo buscarVeiculo(int codigo) {
+        for (Veiculo v : veiculos) {
+            if (v.codigo == codigo) {
+                return v;
+            }
+        }
+        return null;
+    }
+
+    // ==========================================
+    // BUSCAR CLIENTE
+    // ==========================================
+
+    static Cliente buscarCliente(int codigo) {
+        for (Cliente c : clientes) {
+            if (c.codigo == codigo) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    static Cliente buscarClienteCPF(String cpf) {
+        for (Cliente c : clientes) {
+            if (c.cpf.equals(cpf)) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    // ==========================================
+    // CADASTRAR CLIENTE
+    // ==========================================
+
+    static void cadastrarCliente() {
+
+        System.out.println("\n--- CADASTRO DE CLIENTE ---");
+
+        System.out.print("Nome: ");
+        String nome = scanner.nextLine().trim();
+
+        System.out.print("CPF: ");
+        String cpf = scanner.nextLine().trim();
+
+        if (nome.isEmpty() || cpf.isEmpty()) {
+            System.out.println("Preencha todos os campos!");
+            return;
+        }
+
+        if (buscarClienteCPF(cpf) != null) {
+            System.out.println("CPF já cadastrado!");
+            return;
+        }
+
+        System.out.print("Telefone: ");
+        String telefone = scanner.nextLine();
+
+        System.out.print("Crie uma senha: ");
+        String senha = scanner.nextLine();
+
+        if (senha.isEmpty()) {
+            System.out.println("A senha não pode ficar vazia!");
+            return;
+        }
+
+        Cliente cliente = new Cliente(
+            proximoCodigoCliente++,
+            nome, cpf, telefone, senha
+        );
+
+        clientes.add(cliente);
+
+        System.out.println("\nCliente cadastrado com sucesso!");
+        System.out.println("Código do cliente: " + cliente.codigo);
+    }
+
+    // ==========================================
+    // LOGIN DE FUNCIONARIO
+    // ==========================================
+
+    static void loginFuncionario() {
+
+        System.out.println("\n--- LOGIN DE FUNCIONÁRIO ---");
+
+        System.out.print("Usuário: ");
+        String usuario = scanner.nextLine();
+
+        System.out.print("Senha: ");
+        String senha = scanner.nextLine();
+
+        if (usuario.equals("admin") &&
+            senha.equals("admin123")) {
+
+            System.out.println("\nLogin realizado com sucesso!");
+            menuFuncionario();
+
+        } else {
+            System.out.println("\nUsuário ou senha incorretos!");
+        }
+    }
+
+    // ==========================================
+    // LOGIN DE CLIENTE
+    // ==========================================
+
+    static void loginCliente() {
+
+        System.out.println("\n--- LOGIN DE CLIENTE ---");
+
+        System.out.print("CPF: ");
+        String cpf = scanner.nextLine();
+
+        System.out.print("Senha: ");
+        String senha = scanner.nextLine();
+
+        Cliente cliente = buscarClienteCPF(cpf);
+
+        if (cliente != null && cliente.senha.equals(senha)) {
+
+            System.out.println("\nBem-vindo(a), " + cliente.nome + "!");
+            menuCliente(cliente);
+
+        } else {
+            System.out.println("\nCPF ou senha incorretos!");
+        }
+    }
+
+    // ==========================================
+    // MENU DE LOGIN
+    // ==========================================
+
+    static void menuLogin() {
+
+        int opcao;
+
+        do {
+            System.out.println("\n=================================");
+            System.out.println("   SISTEMA DE ALUGUEL DE CARROS");
+            System.out.println("=================================");
+            System.out.println("1 - Login de Funcionário");
+            System.out.println("2 - Login de Cliente");
+            System.out.println("3 - Cadastrar-se como Cliente");
+            System.out.println("0 - Sair");
+            System.out.println("=================================");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro();
+
+            switch (opcao) {
+                case 1:
+                    loginFuncionario();
+                    break;
+
+                case 2:
+                    loginCliente();
+                    break;
+
+                case 3:
+                    cadastrarCliente();
+                    break;
+
+                case 0:
+                    System.out.println("Sistema encerrado!");
+                    break;
+
+                default:
+                    System.out.println("Opção inválida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    // ==========================================
+    // MENU DO FUNCIONARIO
+    // ==========================================
+
+    static void menuFuncionario() {
+
+        int opcao;
+
+        do {
+            System.out.println("\n=================================");
+            System.out.println("       ÁREA DO FUNCIONÁRIO");
+            System.out.println("=================================");
+            System.out.println("1 - Cadastrar veículo");
+            System.out.println("2 - Remover veículo");
+            System.out.println("3 - Listar veículos");
+            System.out.println("4 - Cadastrar cliente");
+            System.out.println("5 - Listar clientes");
+            System.out.println("6 - Cadastrar locação");
+            System.out.println("7 - Finalizar locação");
+            System.out.println("8 - Listar todas as locações");
+            System.out.println("9 - Buscar locações por cliente");
+            System.out.println("10 - Buscar locações por veículo");
+            System.out.println("11 - Relatório por período");
+            System.out.println("0 - Fazer logout");
+            System.out.println("=================================");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro();
+
+            switch (opcao) {
+                case 1:
+                    cadastrarVeiculo();
+                    break;
+                case 2:
+                    removerVeiculo();
+                    break;
+                case 3:
+                    listarVeiculos();
+                    break;
+                case 4:
+                    cadastrarCliente();
+                    break;
+                case 5:
+                    listarClientes();
+                    break;
+                case 6:
+                    cadastrarLocacao();
+                    break;
+                case 7:
+                    finalizarLocacao();
+                    break;
+                case 8:
+                    listarLocacoes();
+                    break;
+                case 9:
+                    buscarLocacoesPorCliente();
+                    break;
+                case 10:
+                    buscarLocacoesPorVeiculo();
+                    break;
+                case 11:
+                    relatorioPorPeriodo();
+                    break;
+                case 0:
+                    System.out.println("Logout realizado!");
+                    break;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    // ==========================================
+    // MENU DO CLIENTE
+    // ==========================================
+
+    static void menuCliente(Cliente cliente) {
+
+        int opcao;
+
+        do {
+            System.out.println("\n=================================");
+            System.out.println("         ÁREA DO CLIENTE");
+            System.out.println("=================================");
+            System.out.println("Olá, " + cliente.nome);
+            System.out.println("1 - Consultar veículos");
+            System.out.println("2 - Simular locação");
+            System.out.println("3 - Realizar locação");
+            System.out.println("4 - Consultar minhas locações");
+            System.out.println("5 - Consultar meus dados");
+            System.out.println("0 - Fazer logout");
+            System.out.println("=================================");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro();
+
+            switch (opcao) {
+                case 1:
+                    listarVeiculos();
+                    break;
+                case 2:
+                    simularLocacao();
+                    break;
+                case 3:
+                    cadastrarLocacaoCliente(cliente);
+                    break;
+                case 4:
+                    listarLocacoesCliente(cliente.codigo);
+                    break;
+                case 5:
+                    consultarDadosCliente(cliente);
+                    break;
+                case 0:
+                    System.out.println("Logout realizado!");
+                    break;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    // ==========================================
+    // CADASTRAR VEICULO
+    // ==========================================
+
+    static void cadastrarVeiculo() {
+
+        System.out.println("\n--- CADASTRO DE VEÍCULO ---");
 
         System.out.print("Modelo: ");
         String modelo = scanner.nextLine();
@@ -101,289 +414,493 @@ public class SistemaAluguel {
         System.out.print("Placa: ");
         String placa = scanner.nextLine().toUpperCase();
 
-        if (modelo.isEmpty() || marca.isEmpty() || placa.isEmpty()) {
-            System.out.println("Erro: todos os campos são obrigatórios!");
-            return;
-        }
-
-        for (Automovel carro : automoveis) {
-
-            if (carro.placa.equals(placa)) {
-                System.out.println("Erro: placa já cadastrada!");
+        for (Veiculo v : veiculos) {
+            if (v.placa.equalsIgnoreCase(placa)) {
+                System.out.println("Placa já cadastrada!");
                 return;
             }
         }
 
-        double diaria;
+        System.out.print("Valor da diária: R$ ");
+        double diaria = lerDouble();
 
-        try {
-            System.out.print("Valor da diária (R$): ");
-            diaria = Double.parseDouble(scanner.nextLine());
+        if (modelo.trim().isEmpty() ||
+            marca.trim().isEmpty() ||
+            placa.trim().isEmpty() ||
+            diaria <= 0) {
 
-            if (diaria <= 0) {
-                System.out.println("O valor deve ser maior que zero!");
-                return;
-            }
-
-        } catch (NumberFormatException e) {
-            System.out.println("Digite um valor numérico válido!");
+            System.out.println("Dados inválidos!");
             return;
         }
 
-        Automovel novoCarro = new Automovel(
+        Veiculo veiculo = new Veiculo(
+            proximoCodigoVeiculo++,
             modelo, marca, placa, diaria
         );
 
-        automoveis.add(novoCarro);
+        veiculos.add(veiculo);
 
-        System.out.println("\nAutomóvel cadastrado com sucesso!");
+        System.out.println("Veículo cadastrado!");
+        System.out.println("Código do veículo: " + veiculo.codigo);
     }
 
-
     // ==========================================
-    // LISTAR AUTOMÓVEIS
+    // REMOVER VEICULO
     // ==========================================
 
-    public static void listarAutomoveis() {
+    static void removerVeiculo() {
 
-        System.out.println("\n--- LISTA DE AUTOMÓVEIS ---");
+        listarVeiculos();
 
-        if (automoveis.isEmpty()) {
-            System.out.println("Nenhum automóvel cadastrado.");
+        System.out.print("Código do veículo para remover: ");
+        int codigo = lerInteiro();
+
+        Veiculo v = buscarVeiculo(codigo);
+
+        if (v == null) {
+            System.out.println("Veículo não encontrado!");
             return;
         }
 
-        for (Automovel carro : automoveis) {
-
-            String status = carro.disponivel
-                ? "Disponível"
-                : "Alugado";
-
-            System.out.println("--------------------------------------");
-            System.out.println("Marca: " + carro.marca);
-            System.out.println("Modelo: " + carro.modelo);
-            System.out.println("Placa: " + carro.placa);
-            System.out.printf("Diária: R$ %.2f%n", carro.diaria);
-            System.out.println("Status: " + status);
+        for (Locacao l : locacoes) {
+            if (l.codigoVeiculo == codigo && l.ativa) {
+                System.out.println("Não é possível remover um veículo alugado!");
+                return;
+            }
         }
 
-        System.out.println("--------------------------------------");
+        veiculos.remove(v);
+        System.out.println("Veículo removido com sucesso!");
     }
 
+    // ==========================================
+    // LISTAR VEICULOS
+    // ==========================================
+
+    static void listarVeiculos() {
+
+        System.out.println("\n--- VEÍCULOS CADASTRADOS ---");
+
+        if (veiculos.isEmpty()) {
+            System.out.println("Nenhum veículo cadastrado.");
+            return;
+        }
+
+        for (Veiculo v : veiculos) {
+            System.out.println("--------------------------------");
+            System.out.println("Código: " + v.codigo);
+            System.out.println("Modelo: " + v.modelo);
+            System.out.println("Marca: " + v.marca);
+            System.out.println("Placa: " + v.placa);
+            System.out.printf("Diária: R$ %.2f%n", v.diaria);
+            System.out.println("Status: " +
+                (v.disponivel ? "Disponível" : "Alugado"));
+        }
+    }
 
     // ==========================================
-    // ALUGAR AUTOMÓVEL
+    // LISTAR CLIENTES
     // ==========================================
 
-    public static void alugarAutomovel() {
+    static void listarClientes() {
 
-        System.out.println("\n--- ALUGAR AUTOMÓVEL ---");
+        System.out.println("\n--- CLIENTES CADASTRADOS ---");
 
-        System.out.print("Informe a placa: ");
-        String placa = scanner.nextLine().toUpperCase();
+        if (clientes.isEmpty()) {
+            System.out.println("Nenhum cliente cadastrado.");
+            return;
+        }
 
-        Automovel carroEncontrado = null;
+        for (Cliente c : clientes) {
+            System.out.println("--------------------------------");
+            System.out.println("Código: " + c.codigo);
+            System.out.println("Nome: " + c.nome);
+            System.out.println("CPF: " + c.cpf);
+            System.out.println("Telefone: " + c.telefone);
+        }
+    }
 
-        for (Automovel carro : automoveis) {
+    // ==========================================
+    // CONSULTAR DADOS DO CLIENTE
+    // ==========================================
 
-            if (carro.placa.equals(placa)) {
-                carroEncontrado = carro;
+    static void consultarDadosCliente(Cliente c) {
+
+        System.out.println("\n--- MEUS DADOS ---");
+        System.out.println("Código: " + c.codigo);
+        System.out.println("Nome: " + c.nome);
+        System.out.println("CPF: " + c.cpf);
+        System.out.println("Telefone: " + c.telefone);
+    }
+
+    // ==========================================
+    // SIMULAR LOCACAO
+    // ==========================================
+
+    static void simularLocacao() {
+
+        listarVeiculos();
+
+        System.out.print("\nCódigo do veículo: ");
+        int codigo = lerInteiro();
+
+        Veiculo v = buscarVeiculo(codigo);
+
+        if (v == null || !v.disponivel) {
+            System.out.println("Veículo indisponível ou inexistente!");
+            return;
+        }
+
+        System.out.print("Quantidade de dias: ");
+        int dias = lerInteiro();
+
+        if (dias <= 0) {
+            System.out.println("Quantidade de dias inválida!");
+            return;
+        }
+
+        double total = v.diaria * dias;
+
+        System.out.println("\n--- SIMULAÇÃO ---");
+        System.out.println("Veículo: " + v.modelo);
+        System.out.println("Diária: R$ " + v.diaria);
+        System.out.println("Dias: " + dias);
+        System.out.printf("Total estimado: R$ %.2f%n", total);
+    }
+
+    // ==========================================
+    // CADASTRAR LOCACAO - FUNCIONARIO
+    // ==========================================
+
+    static void cadastrarLocacao() {
+
+        listarClientes();
+        System.out.print("\nCódigo do cliente: ");
+        int codigoCliente = lerInteiro();
+
+        Cliente cliente = buscarCliente(codigoCliente);
+
+        if (cliente == null) {
+            System.out.println("Cliente não encontrado!");
+            return;
+        }
+
+        criarLocacao(cliente);
+    }
+
+    // ==========================================
+    // CADASTRAR LOCACAO - CLIENTE
+    // ==========================================
+
+    static void cadastrarLocacaoCliente(Cliente cliente) {
+        criarLocacao(cliente);
+    }
+
+    // ==========================================
+    // CRIAR LOCACAO
+    // ==========================================
+
+    static void criarLocacao(Cliente cliente) {
+
+        listarVeiculos();
+
+        System.out.print("\nCódigo do veículo: ");
+        int codigoVeiculo = lerInteiro();
+
+        Veiculo veiculo = buscarVeiculo(codigoVeiculo);
+
+        if (veiculo == null || !veiculo.disponivel) {
+            System.out.println("Veículo indisponível ou inexistente!");
+            return;
+        }
+
+        System.out.print("Quantidade de dias: ");
+        int dias = lerInteiro();
+
+        if (dias <= 0) {
+            System.out.println("Quantidade de dias inválida!");
+            return;
+        }
+
+        double total = veiculo.diaria * dias;
+
+        System.out.println("\n--- CONFIRMAÇÃO DA LOCAÇÃO ---");
+        System.out.println("Cliente: " + cliente.nome);
+        System.out.println("Veículo: " + veiculo.modelo);
+        System.out.println("Dias: " + dias);
+        System.out.printf("Valor total: R$ %.2f%n", total);
+
+        System.out.print("Confirmar locação? (S/N): ");
+        String resposta = scanner.nextLine();
+
+        if (!resposta.equalsIgnoreCase("S")) {
+            System.out.println("Locação cancelada.");
+            return;
+        }
+
+        Locacao locacao = new Locacao(
+            proximoCodigoLocacao++,
+            veiculo.codigo,
+            cliente.codigo,
+            dias,
+            total
+        );
+
+        locacoes.add(locacao);
+        veiculo.disponivel = false;
+
+        System.out.println("Locação cadastrada com sucesso!");
+        System.out.println("Código da locação: " + locacao.codigo);
+        System.out.println("Data de início: " +
+            locacao.dataInicio.format(formato));
+        System.out.println("Data prevista: " +
+            locacao.dataPrevista.format(formato));
+    }
+
+    // ==========================================
+    // FINALIZAR LOCACAO
+    // ==========================================
+
+    static void finalizarLocacao() {
+
+        System.out.println("\n--- FINALIZAR LOCAÇÃO ---");
+
+        System.out.print("Código do veículo: ");
+        int codigoVeiculo = lerInteiro();
+
+        System.out.print("Código do cliente: ");
+        int codigoCliente = lerInteiro();
+
+        Locacao encontrada = null;
+
+        for (Locacao l : locacoes) {
+            if (l.codigoVeiculo == codigoVeiculo &&
+                l.codigoCliente == codigoCliente &&
+                l.ativa) {
+
+                encontrada = l;
                 break;
             }
         }
 
-        if (carroEncontrado == null) {
-            System.out.println("Automóvel não encontrado!");
+        if (encontrada == null) {
+            System.out.println("Locação ativa não encontrada!");
             return;
         }
 
-        if (!carroEncontrado.disponivel) {
-            System.out.println("Este automóvel já está alugado!");
+        encontrada.ativa = false;
+        encontrada.dataFinalizacao = LocalDate.now();
+
+        Veiculo v = buscarVeiculo(codigoVeiculo);
+
+        if (v != null) {
+            v.disponivel = true;
+        }
+
+        System.out.println("Locação finalizada com sucesso!");
+        System.out.println("Data de finalização: " +
+            encontrada.dataFinalizacao.format(formato));
+        System.out.printf("Valor contratado: R$ %.2f%n",
+            encontrada.valorTotal);
+    }
+
+    // ==========================================
+    // LISTAR TODAS AS LOCACOES
+    // ==========================================
+
+    static void listarLocacoes() {
+
+        System.out.println("\n--- TODAS AS LOCAÇÕES ---");
+
+        if (locacoes.isEmpty()) {
+            System.out.println("Nenhuma locação registrada.");
             return;
         }
 
-        System.out.print("Nome do cliente: ");
-        String cliente = scanner.nextLine();
+        for (Locacao l : locacoes) {
+            exibirLocacao(l);
+        }
+    }
 
-        if (cliente.trim().isEmpty()) {
-            System.out.println("Nome do cliente obrigatório!");
+    // ==========================================
+    // LISTAR LOCACOES POR CLIENTE
+    // ==========================================
+
+    static void buscarLocacoesPorCliente() {
+
+        listarClientes();
+
+        System.out.print("Código do cliente: ");
+        int codigo = lerInteiro();
+
+        Cliente cliente = buscarCliente(codigo);
+
+        if (cliente == null) {
+            System.out.println("Cliente não encontrado!");
             return;
         }
 
-        int dias;
+        listarLocacoesCliente(codigo);
+    }
+
+    static void listarLocacoesCliente(int codigoCliente) {
+
+        boolean encontrou = false;
+
+        System.out.println("\n--- LOCAÇÕES DO CLIENTE ---");
+
+        for (Locacao l : locacoes) {
+            if (l.codigoCliente == codigoCliente) {
+                exibirLocacao(l);
+                encontrou = true;
+            }
+        }
+
+        if (!encontrou) {
+            System.out.println("Nenhuma locação encontrada.");
+        }
+    }
+
+    // ==========================================
+    // BUSCAR LOCACOES POR VEICULO
+    // ==========================================
+
+    static void buscarLocacoesPorVeiculo() {
+
+        listarVeiculos();
+
+        System.out.print("Código do veículo: ");
+        int codigo = lerInteiro();
+
+        boolean encontrou = false;
+
+        for (Locacao l : locacoes) {
+            if (l.codigoVeiculo == codigo) {
+                exibirLocacao(l);
+                encontrou = true;
+            }
+        }
+
+        if (!encontrou) {
+            System.out.println("Nenhuma locação encontrada para esse veículo.");
+        }
+    }
+
+    // ==========================================
+    // RELATORIO POR PERIODO
+    // ==========================================
+
+    static void relatorioPorPeriodo() {
 
         try {
-            System.out.print("Quantidade de dias: ");
-            dias = Integer.parseInt(scanner.nextLine());
+            System.out.println("\n--- RELATÓRIO POR PERÍODO ---");
 
-            if (dias <= 0) {
-                System.out.println("Informe uma quantidade válida!");
+            System.out.print("Data inicial (dd/MM/yyyy): ");
+            LocalDate inicio = LocalDate.parse(
+                scanner.nextLine(), formato
+            );
+
+            System.out.print("Data final (dd/MM/yyyy): ");
+            LocalDate fim = LocalDate.parse(
+                scanner.nextLine(), formato
+            );
+
+            if (fim.isBefore(inicio)) {
+                System.out.println("Período inválido!");
                 return;
             }
 
+            double faturamento = 0;
+            int quantidade = 0;
+
+            for (Locacao l : locacoes) {
+
+                if (!l.ativa &&
+                    l.dataFinalizacao != null &&
+                    !l.dataFinalizacao.isBefore(inicio) &&
+                    !l.dataFinalizacao.isAfter(fim)) {
+
+                    exibirLocacao(l);
+                    faturamento += l.valorTotal;
+                    quantidade++;
+                }
+            }
+
+            System.out.println("\n--- RESULTADO DO RELATÓRIO ---");
+            System.out.println("Locações finalizadas: " + quantidade);
+            System.out.printf("Faturamento: R$ %.2f%n", faturamento);
+
+        } catch (DateTimeParseException e) {
+            System.out.println("Data inválida! Utilize dd/MM/yyyy.");
+        }
+    }
+
+    // ==========================================
+    // EXIBIR LOCACAO
+    // ==========================================
+
+    static void exibirLocacao(Locacao l) {
+
+        Cliente c = buscarCliente(l.codigoCliente);
+        Veiculo v = buscarVeiculo(l.codigoVeiculo);
+
+        System.out.println("--------------------------------");
+        System.out.println("Código da locação: " + l.codigo);
+        System.out.println("Cliente: " +
+            (c != null ? c.nome : "Não encontrado"));
+        System.out.println("Código do cliente: " + l.codigoCliente);
+        System.out.println("Veículo: " +
+            (v != null ? v.modelo : "Não encontrado"));
+        System.out.println("Código do veículo: " + l.codigoVeiculo);
+        System.out.println("Data de início: " +
+            l.dataInicio.format(formato));
+        System.out.println("Data prevista: " +
+            l.dataPrevista.format(formato));
+        System.out.println("Dias contratados: " + l.dias);
+        System.out.printf("Valor: R$ %.2f%n", l.valorTotal);
+        System.out.println("Status: " +
+            (l.ativa ? "Em andamento" : "Finalizada"));
+
+        if (l.dataFinalizacao != null) {
+            System.out.println("Data de finalização: " +
+                l.dataFinalizacao.format(formato));
+        }
+    }
+
+    // ==========================================
+    // LEITURA DE NUMEROS
+    // ==========================================
+
+    static int lerInteiro() {
+        try {
+            return Integer.parseInt(scanner.nextLine());
         } catch (NumberFormatException e) {
-            System.out.println("Digite uma quantidade válida!");
-            return;
+            return -1;
         }
-
-        double valorTotal = carroEncontrado.diaria * dias;
-
-        Aluguel novoAluguel = new Aluguel(
-            cliente,
-            placa,
-            carroEncontrado.modelo,
-            dias,
-            valorTotal
-        );
-
-        alugueis.add(novoAluguel);
-
-        carroEncontrado.disponivel = false;
-
-        System.out.println("\nAluguel realizado com sucesso!");
-        System.out.println("Cliente: " + cliente);
-        System.out.println("Automóvel: " + carroEncontrado.modelo);
-        System.out.println("Quantidade de dias: " + dias);
-        System.out.printf("Valor total: R$ %.2f%n", valorTotal);
     }
 
-
-    // ==========================================
-    // DEVOLVER AUTOMÓVEL
-    // ==========================================
-
-    public static void devolverAutomovel() {
-
-        System.out.println("\n--- DEVOLUÇÃO DE AUTOMÓVEL ---");
-
-        System.out.print("Informe a placa: ");
-        String placa = scanner.nextLine().toUpperCase();
-
-        Aluguel aluguelEncontrado = null;
-
-        for (Aluguel aluguel : alugueis) {
-
-            if (aluguel.placa.equals(placa) && aluguel.ativo) {
-                aluguelEncontrado = aluguel;
-                break;
-            }
+    static double lerDouble() {
+        try {
+            return Double.parseDouble(
+                scanner.nextLine().replace(",", ".")
+            );
+        } catch (NumberFormatException e) {
+            return -1;
         }
-
-        if (aluguelEncontrado == null) {
-            System.out.println("Não existe aluguel ativo para essa placa!");
-            return;
-        }
-
-        aluguelEncontrado.ativo = false;
-
-        for (Automovel carro : automoveis) {
-
-            if (carro.placa.equals(placa)) {
-                carro.disponivel = true;
-                break;
-            }
-        }
-
-        System.out.println("\nAutomóvel devolvido com sucesso!");
-        System.out.println("Cliente: " + aluguelEncontrado.cliente);
-        System.out.println("Automóvel: " + aluguelEncontrado.modelo);
     }
 
-
     // ==========================================
-    // CONSULTAR ALUGUÉIS
-    // ==========================================
-
-    public static void consultarAlugueis() {
-
-        System.out.println("\n--- HISTÓRICO DE ALUGUÉIS ---");
-
-        if (alugueis.isEmpty()) {
-            System.out.println("Nenhum aluguel registrado.");
-            return;
-        }
-
-        for (Aluguel aluguel : alugueis) {
-
-            String status = aluguel.ativo
-                ? "Em andamento"
-                : "Finalizado";
-
-            System.out.println("--------------------------------------");
-            System.out.println("Cliente: " + aluguel.cliente);
-            System.out.println("Automóvel: " + aluguel.modelo);
-            System.out.println("Placa: " + aluguel.placa);
-            System.out.println("Dias: " + aluguel.dias);
-            System.out.printf("Valor: R$ %.2f%n", aluguel.valor);
-            System.out.println("Status: " + status);
-        }
-
-        System.out.println("--------------------------------------");
-    }
-
-
-    // ==========================================
-    // FUNÇÃO PRINCIPAL DO SISTEMA
-    // ==========================================
-
-    public static void executarSistema() {
-
-        int opcao;
-
-        do {
-
-            exibirMenu();
-
-            try {
-                opcao = Integer.parseInt(scanner.nextLine());
-
-            } catch (NumberFormatException e) {
-                System.out.println("\nOpção inválida! Digite um número.");
-                opcao = 0;
-                continue;
-            }
-
-            switch (opcao) {
-
-                case 1:
-                    cadastrarAutomovel();
-                    break;
-
-                case 2:
-                    listarAutomoveis();
-                    break;
-
-                case 3:
-                    alugarAutomovel();
-                    break;
-
-                case 4:
-                    devolverAutomovel();
-                    break;
-
-                case 5:
-                    consultarAlugueis();
-                    break;
-
-                case 6:
-                    System.out.println("\nSistema encerrado. Obrigado!");
-                    break;
-
-                default:
-                    System.out.println("\nOpção inválida! Tente novamente.");
-            }
-
-        } while (opcao != 6);
-    }
-
-
-    // ==========================================
-    // INICIALIZAÇÃO DO PROGRAMA
+    // INICIALIZAR SISTEMA
     // ==========================================
 
     public static void main(String[] args) {
 
-        executarSistema();
+        System.out.println("=================================");
+        System.out.println(" SISTEMA DE ALUGUEL DE AUTOMÓVEIS");
+        System.out.println("=================================");
+
+        // Não exibe mais as credenciais do administrador.
+        menuLogin();
 
         scanner.close();
     }
