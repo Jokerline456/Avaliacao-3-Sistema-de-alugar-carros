@@ -1,0 +1,390 @@
+
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// ==========================================
+// CLASSE AUTOMOVEL
+// ==========================================
+
+class Automovel {
+
+    String modelo;
+    String marca;
+    String placa;
+    double diaria;
+    boolean disponivel;
+
+    public Automovel(String modelo, String marca,
+                     String placa, double diaria) {
+
+        this.modelo = modelo;
+        this.marca = marca;
+        this.placa = placa;
+        this.diaria = diaria;
+        this.disponivel = true;
+    }
+}
+
+
+// ==========================================
+// CLASSE ALUGUEL
+// ==========================================
+
+class Aluguel {
+
+    String cliente;
+    String placa;
+    String modelo;
+    int dias;
+    double valor;
+    boolean ativo;
+
+    public Aluguel(String cliente, String placa,
+                   String modelo, int dias, double valor) {
+
+        this.cliente = cliente;
+        this.placa = placa;
+        this.modelo = modelo;
+        this.dias = dias;
+        this.valor = valor;
+        this.ativo = true;
+    }
+}
+
+
+// ==========================================
+// CLASSE PRINCIPAL
+// ==========================================
+
+public class SistemaAluguel {
+
+    static Scanner scanner = new Scanner(System.in);
+
+    static ArrayList<Automovel> automoveis = new ArrayList<>();
+    static ArrayList<Aluguel> alugueis = new ArrayList<>();
+
+
+    // ==========================================
+    // EXIBIR MENU
+    // ==========================================
+
+    public static void exibirMenu() {
+
+        System.out.println("\n=============================================");
+        System.out.println("       SISTEMA DE ALUGUEL DE AUTOMÓVEIS");
+        System.out.println("=============================================");
+        System.out.println("1 - Cadastrar automóvel");
+        System.out.println("2 - Listar automóveis");
+        System.out.println("3 - Alugar automóvel");
+        System.out.println("4 - Devolver automóvel");
+        System.out.println("5 - Consultar aluguéis");
+        System.out.println("6 - Encerrar sistema");
+        System.out.println("=============================================");
+        System.out.print("Escolha uma opção: ");
+    }
+
+
+    // ==========================================
+    // CADASTRAR AUTOMÓVEL
+    // ==========================================
+
+    public static void cadastrarAutomovel() {
+
+        System.out.println("\n--- CADASTRO DE AUTOMÓVEL ---");
+
+        System.out.print("Modelo: ");
+        String modelo = scanner.nextLine();
+
+        System.out.print("Marca: ");
+        String marca = scanner.nextLine();
+
+        System.out.print("Placa: ");
+        String placa = scanner.nextLine().toUpperCase();
+
+        if (modelo.isEmpty() || marca.isEmpty() || placa.isEmpty()) {
+            System.out.println("Erro: todos os campos são obrigatórios!");
+            return;
+        }
+
+        for (Automovel carro : automoveis) {
+
+            if (carro.placa.equals(placa)) {
+                System.out.println("Erro: placa já cadastrada!");
+                return;
+            }
+        }
+
+        double diaria;
+
+        try {
+            System.out.print("Valor da diária (R$): ");
+            diaria = Double.parseDouble(scanner.nextLine());
+
+            if (diaria <= 0) {
+                System.out.println("O valor deve ser maior que zero!");
+                return;
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Digite um valor numérico válido!");
+            return;
+        }
+
+        Automovel novoCarro = new Automovel(
+            modelo, marca, placa, diaria
+        );
+
+        automoveis.add(novoCarro);
+
+        System.out.println("\nAutomóvel cadastrado com sucesso!");
+    }
+
+
+    // ==========================================
+    // LISTAR AUTOMÓVEIS
+    // ==========================================
+
+    public static void listarAutomoveis() {
+
+        System.out.println("\n--- LISTA DE AUTOMÓVEIS ---");
+
+        if (automoveis.isEmpty()) {
+            System.out.println("Nenhum automóvel cadastrado.");
+            return;
+        }
+
+        for (Automovel carro : automoveis) {
+
+            String status = carro.disponivel
+                ? "Disponível"
+                : "Alugado";
+
+            System.out.println("--------------------------------------");
+            System.out.println("Marca: " + carro.marca);
+            System.out.println("Modelo: " + carro.modelo);
+            System.out.println("Placa: " + carro.placa);
+            System.out.printf("Diária: R$ %.2f%n", carro.diaria);
+            System.out.println("Status: " + status);
+        }
+
+        System.out.println("--------------------------------------");
+    }
+
+
+    // ==========================================
+    // ALUGAR AUTOMÓVEL
+    // ==========================================
+
+    public static void alugarAutomovel() {
+
+        System.out.println("\n--- ALUGAR AUTOMÓVEL ---");
+
+        System.out.print("Informe a placa: ");
+        String placa = scanner.nextLine().toUpperCase();
+
+        Automovel carroEncontrado = null;
+
+        for (Automovel carro : automoveis) {
+
+            if (carro.placa.equals(placa)) {
+                carroEncontrado = carro;
+                break;
+            }
+        }
+
+        if (carroEncontrado == null) {
+            System.out.println("Automóvel não encontrado!");
+            return;
+        }
+
+        if (!carroEncontrado.disponivel) {
+            System.out.println("Este automóvel já está alugado!");
+            return;
+        }
+
+        System.out.print("Nome do cliente: ");
+        String cliente = scanner.nextLine();
+
+        if (cliente.trim().isEmpty()) {
+            System.out.println("Nome do cliente obrigatório!");
+            return;
+        }
+
+        int dias;
+
+        try {
+            System.out.print("Quantidade de dias: ");
+            dias = Integer.parseInt(scanner.nextLine());
+
+            if (dias <= 0) {
+                System.out.println("Informe uma quantidade válida!");
+                return;
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Digite uma quantidade válida!");
+            return;
+        }
+
+        double valorTotal = carroEncontrado.diaria * dias;
+
+        Aluguel novoAluguel = new Aluguel(
+            cliente,
+            placa,
+            carroEncontrado.modelo,
+            dias,
+            valorTotal
+        );
+
+        alugueis.add(novoAluguel);
+
+        carroEncontrado.disponivel = false;
+
+        System.out.println("\nAluguel realizado com sucesso!");
+        System.out.println("Cliente: " + cliente);
+        System.out.println("Automóvel: " + carroEncontrado.modelo);
+        System.out.println("Quantidade de dias: " + dias);
+        System.out.printf("Valor total: R$ %.2f%n", valorTotal);
+    }
+
+
+    // ==========================================
+    // DEVOLVER AUTOMÓVEL
+    // ==========================================
+
+    public static void devolverAutomovel() {
+
+        System.out.println("\n--- DEVOLUÇÃO DE AUTOMÓVEL ---");
+
+        System.out.print("Informe a placa: ");
+        String placa = scanner.nextLine().toUpperCase();
+
+        Aluguel aluguelEncontrado = null;
+
+        for (Aluguel aluguel : alugueis) {
+
+            if (aluguel.placa.equals(placa) && aluguel.ativo) {
+                aluguelEncontrado = aluguel;
+                break;
+            }
+        }
+
+        if (aluguelEncontrado == null) {
+            System.out.println("Não existe aluguel ativo para essa placa!");
+            return;
+        }
+
+        aluguelEncontrado.ativo = false;
+
+        for (Automovel carro : automoveis) {
+
+            if (carro.placa.equals(placa)) {
+                carro.disponivel = true;
+                break;
+            }
+        }
+
+        System.out.println("\nAutomóvel devolvido com sucesso!");
+        System.out.println("Cliente: " + aluguelEncontrado.cliente);
+        System.out.println("Automóvel: " + aluguelEncontrado.modelo);
+    }
+
+
+    // ==========================================
+    // CONSULTAR ALUGUÉIS
+    // ==========================================
+
+    public static void consultarAlugueis() {
+
+        System.out.println("\n--- HISTÓRICO DE ALUGUÉIS ---");
+
+        if (alugueis.isEmpty()) {
+            System.out.println("Nenhum aluguel registrado.");
+            return;
+        }
+
+        for (Aluguel aluguel : alugueis) {
+
+            String status = aluguel.ativo
+                ? "Em andamento"
+                : "Finalizado";
+
+            System.out.println("--------------------------------------");
+            System.out.println("Cliente: " + aluguel.cliente);
+            System.out.println("Automóvel: " + aluguel.modelo);
+            System.out.println("Placa: " + aluguel.placa);
+            System.out.println("Dias: " + aluguel.dias);
+            System.out.printf("Valor: R$ %.2f%n", aluguel.valor);
+            System.out.println("Status: " + status);
+        }
+
+        System.out.println("--------------------------------------");
+    }
+
+
+    // ==========================================
+    // FUNÇÃO PRINCIPAL DO SISTEMA
+    // ==========================================
+
+    public static void executarSistema() {
+
+        int opcao;
+
+        do {
+
+            exibirMenu();
+
+            try {
+                opcao = Integer.parseInt(scanner.nextLine());
+
+            } catch (NumberFormatException e) {
+                System.out.println("\nOpção inválida! Digite um número.");
+                opcao = 0;
+                continue;
+            }
+
+            switch (opcao) {
+
+                case 1:
+                    cadastrarAutomovel();
+                    break;
+
+                case 2:
+                    listarAutomoveis();
+                    break;
+
+                case 3:
+                    alugarAutomovel();
+                    break;
+
+                case 4:
+                    devolverAutomovel();
+                    break;
+
+                case 5:
+                    consultarAlugueis();
+                    break;
+
+                case 6:
+                    System.out.println("\nSistema encerrado. Obrigado!");
+                    break;
+
+                default:
+                    System.out.println("\nOpção inválida! Tente novamente.");
+            }
+
+        } while (opcao != 6);
+    }
+
+
+    // ==========================================
+    // INICIALIZAÇÃO DO PROGRAMA
+    // ==========================================
+
+    public static void main(String[] args) {
+
+        executarSistema();
+
+        scanner.close();
+    }
+}
